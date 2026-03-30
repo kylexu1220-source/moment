@@ -35,6 +35,8 @@ export function configFromStringAndFormat(config) {
     // This array is used to make a Date, either with `new Date` or `Date.UTC`
     var string = '' + config._i,
         i,
+        match,
+        parseTokenRegex,
         parsedInput,
         tokens,
         token,
@@ -49,16 +51,16 @@ export function configFromStringAndFormat(config) {
     tokenLen = tokens.length;
     for (i = 0; i < tokenLen; i++) {
         token = tokens[i];
-        parsedInput = (string.match(getParseRegexForToken(token, config)) ||
-            [])[0];
+        parseTokenRegex = getParseRegexForToken(token, config);
+        parseTokenRegex.lastIndex = 0;
+        match = parseTokenRegex.exec(string);
+        parsedInput = match ? match[0] : undefined;
         if (parsedInput) {
-            skipped = string.substr(0, string.indexOf(parsedInput));
+            skipped = string.slice(0, match.index);
             if (skipped.length > 0) {
                 getParsingFlags(config).unusedInput.push(skipped);
             }
-            string = string.slice(
-                string.indexOf(parsedInput) + parsedInput.length
-            );
+            string = string.slice(match.index + parsedInput.length);
             totalParsedInputLength += parsedInput.length;
         }
         // don't parse if it's not a known token

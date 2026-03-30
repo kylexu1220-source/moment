@@ -329,6 +329,29 @@ test('unused input strict', function (assert) {
     );
 });
 
+test('timezone tokens do not leave unused input', function (assert) {
+    assert.deepEqual(
+        flags('2011 01 01 05 +01:30', 'YYYY MM DD HH Z').unusedInput,
+        [],
+        'colon timezone token is fully consumed'
+    );
+    assert.equal(
+        flags('2011 01 01 05 +01:30', 'YYYY MM DD HH Z').charsLeftOver,
+        0,
+        'colon timezone token leaves no extra characters'
+    );
+    assert.deepEqual(
+        flags('2011 01 01 05 +0130', 'YYYY MM DD HH ZZ').unusedInput,
+        [],
+        'compact timezone token is fully consumed'
+    );
+    assert.equal(
+        flags('2011 01 01 05 +0130', 'YYYY MM DD HH ZZ').charsLeftOver,
+        0,
+        'compact timezone token leaves no extra characters'
+    );
+});
+
 test('chars left over', function (assert) {
     assert.equal(
         flags('1982-05-25', 'YYYY-MM-DD').charsLeftOver,
